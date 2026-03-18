@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Propiedades Komfort | Tu hogar ideal en Medellín</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#1a1a1a;--paper:#faf9f6;--gold:#c8a45e;--gold-light:#e8d5a0;--gold-dark:#a8843e;--forest:#2c3e2d;--forest-light:#3d5a3f;--sage:#8fa68f;--warm-gray:#b5aea5;--light-gray:#eee9e2;--white:#fff;--danger:#e74c3c;--shadow-sm:0 2px 8px rgba(0,0,0,.06);--shadow-md:0 8px 30px rgba(0,0,0,.1);--shadow-lg:0 20px 60px rgba(0,0,0,.15);--radius:12px;--radius-lg:20px}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--paper);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;backdrop-filter:blur(20px);background:rgba(250,249,246,.85);border-bottom:1px solid rgba(0,0,0,.06);transition:all .4s}
+.nav.scrolled{background:rgba(250,249,246,.96);box-shadow:var(--shadow-sm)}
+.nav-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 32px}
+.logo{display:flex;align-items:center;text-decoration:none;cursor:pointer}
+.logo img{height:44px;width:auto;object-fit:contain;border-radius:8px;background:#0a0a0a;padding:5px 12px;transition:opacity .3s}
+.logo img:hover{opacity:.85}
+.nav-links{display:flex;gap:24px;align-items:center}
+.nav-links a{text-decoration:none;color:var(--ink);font-size:13px;font-weight:500;letter-spacing:.3px;position:relative;transition:color .3s;cursor:pointer}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--gold);transition:width .3s}
+.nav-links a:hover,.nav-links a.active{color:var(--forest)}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+.nav-auth{display:flex;gap:8px;align-items:center;margin-left:16px}
+.btn-login{padding:8px 20px;border:1.5px solid var(--forest);border-radius:50px;background:transparent;color:var(--forest);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s}
+.btn-login:hover{background:var(--forest);color:var(--white)}
+.btn-register{padding:8px 20px;border:none;border-radius:50px;background:var(--gold);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .3s}
+.btn-register:hover{background:var(--gold-dark);color:var(--white)}
+.user-menu{display:none;align-items:center;gap:12px;margin-left:16px}
+.user-menu.visible{display:flex}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:var(--forest);color:var(--gold);display:grid;place-items:center;font-weight:700;font-size:14px;cursor:pointer;position:relative}
+.user-name{font-size:13px;font-weight:600;color:var(--forest);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-dropdown{position:absolute;top:44px;right:0;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:8px;min-width:200px;display:none;z-index:200}
+.user-dropdown.open{display:block}
+.user-dropdown a{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:13px;color:var(--ink);text-decoration:none;border-radius:8px;cursor:pointer;transition:background .2s}
+.user-dropdown a:hover{background:var(--light-gray)}
+.user-dropdown a::after{display:none!important}
+.user-dropdown a.danger{color:var(--danger)}
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:4px}
+.hamburger span{display:block;width:24px;height:2px;background:var(--ink);margin:5px 0}
+
+.modal-overlay{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);overflow-y:auto;padding:40px 20px}
+.modal-overlay.open{display:flex;justify-content:center;align-items:flex-start}
+.modal{background:var(--white);border-radius:var(--radius-lg);max-width:440px;width:100%;padding:40px;position:relative;animation:fadeUp .3s ease;margin:auto}
+.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;background:var(--light-gray);border:none;border-radius:50%;font-size:16px;cursor:pointer;display:grid;place-items:center;transition:background .2s}
+.modal-close:hover{background:var(--warm-gray)}
+.modal h2{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--forest);margin-bottom:8px}
+.modal .modal-sub{font-size:14px;color:var(--warm-gray);margin-bottom:28px}
+.modal .field{margin-bottom:16px}
+.modal .field label{display:block;font-size:12px;font-weight:600;color:var(--ink);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.modal .field input,.modal .field select,.modal .field textarea{width:100%;padding:12px 16px;border:1.5px solid var(--light-gray);border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);outline:none;transition:border-color .3s;background:var(--white)}
+.modal .field input:focus,.modal .field select:focus,.modal .field textarea:focus{border-color:var(--gold)}
+.modal .field textarea{resize:none;height:80px}
+.modal .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal .field input[type=file]{padding:10px;font-size:13px}
+.modal-btn{width:100%;padding:14px;border:none;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .3s;margin-top:8px}
+.modal-btn-primary{background:var(--gold);color:var(--ink)}
+.modal-btn-primary:hover{background:var(--gold-dark);color:var(--white);transform:translateY(-1px)}
+.modal-btn-danger{background:var(--danger);color:var(--white);margin-top:12px}
+.modal-btn-danger:hover{opacity:.9}
+.modal .switch-text{text-align:center;margin-top:20px;font-size:13px;color:var(--warm-gray)}
+.modal .switch-text a{color:var(--gold-dark);font-weight:600;cursor:pointer;text-decoration:none}
+.modal .error-msg{background:#fdecea;color:var(--danger);padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;display:none}
+.modal .success-msg{background:#d4edda;color:#155724;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;display:none}
+
+.editor-bar{display:none;position:fixed;top:72px;left:0;right:0;z-index:95;background:linear-gradient(135deg,var(--forest),var(--forest-light));padding:10px 32px;color:var(--white);font-size:13px}
+.editor-bar.visible{display:flex;align-items:center;justify-content:center;gap:16px}
+.editor-bar span{opacity:.8}
+.mode-toggle{display:flex;background:rgba(0,0,0,.2);border-radius:50px;padding:3px}
+.mode-btn{padding:6px 18px;border:none;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .3s;color:rgba(255,255,255,.6);background:transparent}
+.mode-btn.active{background:var(--gold);color:var(--ink)}
+.editor-bar .add-prop-btn{padding:6px 18px;border:2px solid rgba(255,255,255,.3);border-radius:50px;background:transparent;color:var(--white);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .3s;margin-left:auto}
+.editor-bar .add-prop-btn:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+
+.card-edit-controls{display:none;position:absolute;top:12px;right:12px;z-index:10;gap:6px}
+.editor-mode .card-edit-controls{display:flex!important}
+.edit-btn,.delete-btn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:none;cursor:pointer;transition:all .2s;font-size:14px}
+.edit-btn{background:var(--gold);color:var(--ink)}
+.edit-btn:hover{background:var(--gold-dark);transform:scale(1.1)}
+.delete-btn{background:var(--danger);color:var(--white)}
+.delete-btn:hover{opacity:.8;transform:scale(1.1)}
+.editor-mode .property-fav{display:none!important}
+
+.page{display:none;opacity:0;transition:opacity .4s}.page.active{display:block;opacity:1}
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;background:var(--forest)}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,rgba(44,62,45,.92) 0%,rgba(44,62,45,.7) 50%,rgba(200,164,94,.3) 100%),url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1600&q=80') center/cover;animation:heroZoom 20s ease-in-out infinite alternate}
+@keyframes heroZoom{from{transform:scale(1)}to{transform:scale(1.05)}}
+.hero-particles{position:absolute;inset:0;overflow:hidden}
+.particle{position:absolute;width:4px;height:4px;background:rgba(200,164,94,.3);border-radius:50%;animation:float 15s infinite}
+.particle:nth-child(1){left:10%;top:20%;animation-duration:18s}.particle:nth-child(2){left:30%;top:60%;animation-delay:2s;animation-duration:14s}.particle:nth-child(3){left:60%;top:30%;animation-delay:4s;animation-duration:20s}.particle:nth-child(4){left:80%;top:70%;animation-delay:1s;animation-duration:16s}.particle:nth-child(5){left:50%;top:10%;animation-delay:3s;animation-duration:22s}.particle:nth-child(6){left:90%;top:40%;animation-delay:5s}
+@keyframes float{0%,100%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:1}90%{opacity:1}50%{transform:translateY(-120px) translateX(40px)}}
+.hero-content{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:140px 32px 80px;width:100%}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(200,164,94,.15);border:1px solid rgba(200,164,94,.3);padding:8px 20px;border-radius:50px;color:var(--gold-light);font-size:13px;font-weight:500;letter-spacing:2px;text-transform:uppercase;margin-bottom:28px;animation:fadeUp .8s ease both}
+.hero-badge::before{content:'';width:8px;height:8px;background:var(--gold);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(36px,5vw,68px);font-weight:800;color:var(--white);line-height:1.08;margin-bottom:24px;max-width:700px;animation:fadeUp .8s .15s ease both}
+.hero h1 em{font-style:normal;color:var(--gold-light);position:relative}
+.hero h1 em::after{content:'';position:absolute;bottom:4px;left:0;width:100%;height:8px;background:rgba(200,164,94,.2);border-radius:4px}
+.hero-sub{font-size:17px;color:rgba(255,255,255,.75);max-width:520px;line-height:1.7;margin-bottom:40px;font-weight:300;animation:fadeUp .8s .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.search-box{background:rgba(255,255,255,.1);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.15);border-radius:var(--radius-lg);padding:24px;max-width:680px;animation:fadeUp .8s .45s ease both}
+.search-tabs{display:flex;gap:4px;margin-bottom:20px;background:rgba(0,0,0,.2);border-radius:50px;padding:4px}
+.search-tab{flex:1;padding:10px 16px;border:none;background:transparent;color:rgba(255,255,255,.6);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border-radius:50px;transition:all .3s}
+.search-tab.active{background:var(--gold);color:var(--ink)}
+.search-tab:hover:not(.active){color:var(--white)}
+.search-fields{display:grid;grid-template-columns:1fr 1fr auto;gap:12px}
+.search-field select{width:100%;padding:14px 16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:var(--radius);color:var(--white);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;-webkit-appearance:none}
+.search-field select option{color:var(--ink);background:var(--white)}
+.search-btn{padding:14px 32px;border:none;background:var(--gold);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;border-radius:var(--radius);cursor:pointer;transition:all .3s;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.search-btn:hover{background:var(--gold-light);transform:translateY(-2px)}
+.search-btn svg{width:18px;height:18px}
+.stats-bar{background:var(--white);border-bottom:1px solid var(--light-gray)}
+.stats-inner{max-width:1280px;margin:0 auto;padding:32px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center}
+.stat-num{font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:var(--forest);line-height:1}
+.stat-num span{color:var(--gold)}
+.stat-label{font-size:13px;color:var(--warm-gray);font-weight:500;margin-top:6px;text-transform:uppercase;letter-spacing:1.5px}
+.section{max-width:1280px;margin:0 auto;padding:80px 32px}
+.section-header{text-align:center;margin-bottom:56px}
+.section-eyebrow{font-size:13px;font-weight:600;color:var(--gold-dark);text-transform:uppercase;letter-spacing:3px;margin-bottom:12px}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(28px,3.5vw,44px);font-weight:700;color:var(--forest);line-height:1.15}
+.section-title em{font-style:normal;color:var(--gold-dark)}
+.page-hero{padding:140px 32px 60px;background:var(--forest);text-align:center;position:relative;overflow:hidden}
+.page-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 50%,rgba(200,164,94,.12),transparent 50%),radial-gradient(circle at 70% 50%,rgba(200,164,94,.08),transparent 50%)}
+.page-hero h1{font-family:'Playfair Display',serif;font-size:clamp(32px,4vw,52px);font-weight:800;color:var(--white);position:relative;z-index:2}
+.page-hero h1 em{font-style:normal;color:var(--gold-light)}
+.page-hero p{color:rgba(255,255,255,.65);font-size:16px;margin-top:12px;position:relative;z-index:2}
+.breadcrumb{position:relative;z-index:2;margin-top:20px;font-size:13px;color:rgba(255,255,255,.4)}
+.breadcrumb a{color:var(--gold-light);text-decoration:none;cursor:pointer}
+.filters-bar{background:var(--white);border-bottom:1px solid var(--light-gray);padding:20px 32px;position:sticky;top:72px;z-index:50}
+body.editor-active .filters-bar{top:112px}
+.filters-inner{max-width:1280px;margin:0 auto;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.filter-select{padding:10px 16px;border:1px solid var(--light-gray);border-radius:50px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--white);color:var(--ink);outline:none;cursor:pointer;min-width:140px}
+.filter-count{margin-left:auto;font-size:14px;color:var(--warm-gray)}
+.filter-count strong{color:var(--forest)}
+.properties-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.property-card{border-radius:var(--radius-lg);overflow:hidden;background:var(--white);box-shadow:var(--shadow-sm);transition:all .4s;cursor:pointer;position:relative}
+.property-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg)}
+.property-img{height:220px;overflow:hidden;position:relative}
+.property-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.property-card:hover .property-img img{transform:scale(1.08)}
+.property-tag{position:absolute;top:16px;left:16px;background:var(--gold);color:var(--ink);padding:6px 14px;border-radius:50px;font-size:12px;font-weight:700;text-transform:uppercase}
+.property-tag.venta{background:var(--forest);color:var(--white)}
+.property-fav{position:absolute;top:16px;right:16px;width:34px;height:34px;background:rgba(255,255,255,.9);border-radius:50%;display:grid;place-items:center;cursor:pointer;border:none;transition:all .3s}
+.property-fav:hover{background:var(--gold)}
+.property-fav svg{width:16px;height:16px;color:#999}
+.property-fav:hover svg{color:var(--white)}
+.property-info{padding:20px}
+.property-price{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--forest);margin-bottom:4px}
+.property-price small{font-size:13px;color:#999;font-weight:400;font-family:'DM Sans',sans-serif}
+.property-name{font-size:14px;color:var(--ink);font-weight:500;margin-bottom:4px}
+.property-loc{font-size:13px;color:var(--warm-gray);display:flex;align-items:center;gap:4px;margin-bottom:14px}
+.property-loc svg{width:14px;height:14px;flex-shrink:0}
+.property-specs{display:flex;gap:14px;border-top:1px solid var(--light-gray);padding-top:14px}
+.spec{font-size:12px;color:#666;display:flex;align-items:center;gap:4px}
+.spec svg{width:14px;height:14px;color:var(--sage)}
+.property-code{font-size:11px;color:var(--warm-gray);margin-top:10px;letter-spacing:.5px}
+.detail-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);backdrop-filter:blur(5px);overflow-y:auto;padding:40px 20px}
+.detail-overlay.open{display:flex;justify-content:center;align-items:flex-start}
+.detail-card{background:var(--white);border-radius:var(--radius-lg);max-width:900px;width:100%;overflow:hidden;animation:fadeUp .4s ease;position:relative;margin:auto}
+.detail-close{position:absolute;top:16px;right:16px;z-index:10;width:40px;height:40px;background:rgba(0,0,0,.5);border:none;border-radius:50%;color:white;font-size:20px;cursor:pointer;display:grid;place-items:center}
+.detail-gallery{height:380px;overflow:hidden}
+.detail-gallery img{width:100%;height:100%;object-fit:cover}
+.detail-body{padding:36px}
+.detail-body h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--forest);margin-bottom:8px}
+.detail-loc{font-size:14px;color:var(--warm-gray);margin-bottom:16px;display:flex;align-items:center;gap:6px}
+.detail-price-row{display:flex;align-items:baseline;gap:16px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--light-gray)}
+.detail-price-row .price{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:var(--forest)}
+.detail-price-row .price small{font-size:14px;color:#999;font-weight:400;font-family:'DM Sans'}
+.detail-price-row .tag{padding:6px 16px;border-radius:50px;font-size:12px;font-weight:700;text-transform:uppercase}
+.detail-specs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.detail-spec{text-align:center;padding:14px;background:var(--light-gray);border-radius:var(--radius)}
+.detail-spec svg{width:22px;height:22px;color:var(--forest);margin-bottom:4px}
+.detail-spec .val{font-size:17px;font-weight:700;color:var(--forest)}
+.detail-spec .lbl{font-size:11px;color:var(--warm-gray);text-transform:uppercase;letter-spacing:.5px}
+.detail-desc{font-size:15px;line-height:1.8;color:#555;margin-bottom:28px}
+.detail-desc h3{font-family:'Playfair Display',serif;font-size:18px;color:var(--forest);margin-bottom:10px}
+.detail-cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{display:inline-flex;align-items:center;gap:10px;padding:14px 32px;background:var(--gold);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;border-radius:50px;text-decoration:none;transition:all .3s;border:none;cursor:pointer}
+.btn-primary:hover{background:var(--gold-light);transform:translateY(-2px);box-shadow:0 8px 30px rgba(200,164,94,.4)}
+.btn-secondary{display:inline-flex;align-items:center;gap:10px;padding:14px 32px;background:transparent;border:2px solid var(--forest);color:var(--forest);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;border-radius:50px;text-decoration:none;transition:all .3s;cursor:pointer}
+.btn-secondary:hover{background:var(--forest);color:var(--white)}
+.btn-wpp{background:#25d366;color:white}.btn-wpp:hover{background:#1fba59}
+.benefits-section{background:var(--light-gray)}
+.benefits-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.benefit-card{background:var(--white);border-radius:var(--radius-lg);padding:36px 28px;text-align:center;transition:all .4s;position:relative;overflow:hidden}
+.benefit-card::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:60px;height:4px;background:var(--gold);border-radius:0 0 4px 4px;transition:width .4s}
+.benefit-card:hover::before{width:100%}
+.benefit-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-md)}
+.benefit-icon{width:60px;height:60px;background:linear-gradient(135deg,var(--forest),var(--forest-light));border-radius:14px;margin:0 auto 16px;display:grid;place-items:center;color:var(--gold)}
+.benefit-card h3{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--forest);margin-bottom:8px}
+.benefit-card p{font-size:13px;color:#777;line-height:1.7}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.service-card{border-radius:var(--radius-lg);overflow:hidden;position:relative;min-height:360px;cursor:pointer}
+.service-card-bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .6s}
+.service-card:hover .service-card-bg{transform:scale(1.08)}
+.service-card-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(44,62,45,.95) 100%);transition:background .4s}
+.service-card:hover .service-card-overlay{background:linear-gradient(180deg,rgba(44,62,45,.3) 0%,rgba(44,62,45,.97) 100%)}
+.service-card-content{position:absolute;bottom:0;left:0;right:0;padding:28px;transform:translateY(30px);transition:transform .4s}
+.service-card:hover .service-card-content{transform:translateY(0)}
+.service-card h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--white);margin-bottom:8px}
+.service-card p{font-size:13px;color:rgba(255,255,255,.7);line-height:1.7;margin-bottom:16px;opacity:0;transition:opacity .4s}
+.service-card:hover p{opacity:1}
+.service-card .btn-small{display:inline-flex;padding:8px 18px;background:var(--gold);color:var(--ink);font-size:12px;font-weight:700;border-radius:50px;border:none;cursor:pointer;opacity:0;transition:all .3s}
+.service-card:hover .btn-small{opacity:1}
+.cta-banner{background:var(--forest);position:relative;overflow:hidden}
+.cta-banner::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 50%,rgba(200,164,94,.15),transparent 50%),radial-gradient(circle at 80% 50%,rgba(200,164,94,.1),transparent 50%)}
+.cta-inner{max-width:1280px;margin:0 auto;padding:80px 32px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;position:relative;z-index:2}
+.cta-text h2{font-family:'Playfair Display',serif;font-size:clamp(28px,3vw,44px);font-weight:700;color:var(--white);line-height:1.15;margin-bottom:20px}
+.cta-text h2 em{font-style:normal;color:var(--gold-light)}
+.cta-text p{color:rgba(255,255,255,.7);font-size:15px;line-height:1.8;margin-bottom:36px;max-width:440px}
+.cta-form-wrap{background:rgba(255,255,255,.08);backdrop-filter:blur(15px);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius-lg);padding:36px}
+.cta-form-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--white);margin-bottom:6px}
+.cta-form-sub{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:24px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,.5);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px 14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);color:var(--white);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:all .3s}
+.form-group input::placeholder,.form-group textarea::placeholder{color:rgba(255,255,255,.3)}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--gold);background:rgba(255,255,255,.12)}
+.form-group select option{color:var(--ink);background:var(--white)}
+.form-group textarea{resize:none;height:70px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.submit-btn{width:100%;padding:14px;border:none;background:var(--gold);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;border-radius:50px;cursor:pointer;transition:all .3s;margin-top:8px}
+.submit-btn:hover{background:var(--gold-light);transform:translateY(-2px)}
+.testimonials-section{background:var(--forest)}
+.testimonials-section .section-eyebrow{color:var(--gold-light)}
+.testimonials-section .section-title{color:var(--white)}
+.testimonials-section .section-title em{color:var(--gold-light)}
+.testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.testimonial-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius-lg);padding:28px;transition:all .4s}
+.testimonial-card:hover{background:rgba(255,255,255,.1);transform:translateY(-4px)}
+.testimonial-stars{display:flex;gap:4px;margin-bottom:14px}
+.testimonial-stars svg{width:15px;height:15px;color:var(--gold);fill:var(--gold)}
+.testimonial-text{font-size:14px;color:rgba(255,255,255,.8);line-height:1.8;margin-bottom:18px;font-style:italic}
+.testimonial-author{display:flex;align-items:center;gap:10px}
+.testimonial-avatar{width:40px;height:40px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-family:'Playfair Display',serif;font-weight:700;font-size:15px;color:var(--forest)}
+.testimonial-info h4{font-size:13px;font-weight:600;color:var(--white)}
+.testimonial-info p{font-size:11px;color:rgba(255,255,255,.4)}
+.contact-info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:48px}
+.contact-card{background:var(--white);border-radius:var(--radius-lg);padding:28px;text-align:center;box-shadow:var(--shadow-sm);transition:all .3s}
+.contact-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.contact-card-icon{width:52px;height:52px;background:linear-gradient(135deg,var(--forest),var(--forest-light));border-radius:14px;margin:0 auto 14px;display:grid;place-items:center;color:var(--gold)}
+.contact-card h3{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--forest);margin-bottom:8px}
+.contact-card a{color:var(--gold-dark);text-decoration:none;font-weight:600;font-size:14px}
+.contact-card p{font-size:14px;color:#777;line-height:1.6}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.about-img{border-radius:var(--radius-lg);overflow:hidden;height:380px}
+.about-img img{width:100%;height:100%;object-fit:cover}
+.about-text h3{font-family:'Playfair Display',serif;font-size:26px;color:var(--forest);margin-bottom:14px}
+.about-text p{font-size:14px;line-height:1.8;color:#666;margin-bottom:14px}
+.about-values{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.about-value{display:flex;align-items:center;gap:8px;padding:10px;background:var(--light-gray);border-radius:var(--radius)}
+.about-value svg{width:18px;height:18px;color:var(--gold-dark);flex-shrink:0}
+.about-value span{font-size:13px;font-weight:500;color:var(--forest)}
+.floating-cta{position:fixed;bottom:24px;right:24px;z-index:90}
+.whatsapp-btn{width:58px;height:58px;background:#25d366;border-radius:50%;display:grid;place-items:center;box-shadow:0 4px 20px rgba(37,211,102,.4);transition:all .3s;text-decoration:none;animation:bounceIn 1s .5s ease both}
+.whatsapp-btn:hover{transform:scale(1.1)}.whatsapp-btn svg{width:30px;height:30px;color:white}
+@keyframes bounceIn{from{opacity:0;transform:scale(.3)}50%{transform:scale(1.05)}to{opacity:1;transform:scale(1)}}
+.footer{background:#111;color:rgba(255,255,255,.6)}
+.footer-inner{max-width:1280px;margin:0 auto;padding:48px 32px 24px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;margin-bottom:36px}
+.footer-brand .logo{margin-bottom:14px}.footer-brand .logo img{background:transparent}
+.footer-brand p{font-size:13px;line-height:1.8;color:rgba(255,255,255,.5);max-width:280px}
+.footer h4{font-size:13px;font-weight:700;color:var(--white);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px}
+.footer ul{list-style:none}.footer li{margin-bottom:10px}
+.footer a{color:rgba(255,255,255,.5);text-decoration:none;font-size:13px;cursor:pointer;transition:color .3s}
+.footer a:hover{color:var(--gold)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:20px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.footer-socials{display:flex;gap:10px}
+.footer-socials a{width:34px;height:34px;border:1px solid rgba(255,255,255,.12);border-radius:50%;display:grid;place-items:center;transition:all .3s}
+.footer-socials a:hover{background:var(--gold);border-color:var(--gold)}
+.footer-socials a svg{width:15px;height:15px}
+.detail-map{margin-bottom:24px}
+.detail-map h3{font-family:'Playfair Display',serif;font-size:18px;color:var(--forest);margin-bottom:12px}
+.detail-map-container{height:280px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--light-gray)}
+.props-map-section{margin-bottom:40px}
+.props-map-container{height:400px;border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--light-gray);box-shadow:var(--shadow-sm)}
+.map-toggle{display:flex;gap:8px;justify-content:center;margin-bottom:24px}
+.map-toggle-btn{padding:10px 24px;border:2px solid var(--light-gray);border-radius:50px;background:var(--white);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s;display:flex;align-items:center;gap:6px}
+.map-toggle-btn.active{background:var(--forest);color:var(--white);border-color:var(--forest)}
+.map-toggle-btn:hover:not(.active){border-color:var(--gold)}
+.map-toggle-btn svg{width:16px;height:16px}
+.leaflet-popup-content{font-family:'DM Sans',sans-serif;font-size:13px}
+.leaflet-popup-content strong{color:var(--forest);font-size:14px;display:block;margin-bottom:4px}
+.leaflet-popup-content .popup-price{color:var(--gold-dark);font-weight:700;font-size:15px;margin-bottom:2px}
+.leaflet-popup-content .popup-loc{color:var(--warm-gray);font-size:12px}
+.leaflet-popup-content .popup-btn{display:inline-block;margin-top:8px;padding:6px 14px;background:var(--gold);color:var(--ink);border-radius:50px;font-size:11px;font-weight:700;text-decoration:none;cursor:pointer}
+.reveal{opacity:0;transform:translateY(40px);transition:all .7s cubic-bezier(.16,1,.3,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}.reveal-delay-2{transition-delay:.2s}.reveal-delay-3{transition-delay:.3s}
+@media(max-width:1024px){.properties-grid{grid-template-columns:repeat(2,1fr)}.benefits-grid{grid-template-columns:repeat(2,1fr)}.cta-inner{grid-template-columns:1fr}.testimonials-grid{grid-template-columns:repeat(2,1fr)}.footer-grid{grid-template-columns:repeat(2,1fr)}.about-grid{grid-template-columns:1fr}.detail-specs{grid-template-columns:repeat(2,1fr)}.contact-info-grid{grid-template-columns:1fr}}
+@media(max-width:768px){.nav-links,.nav-auth,.user-menu{display:none}.hamburger{display:block}.nav-links.open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:var(--paper);padding:24px 32px;border-bottom:1px solid var(--light-gray);box-shadow:var(--shadow-md)}.nav-links.open~.nav-auth{display:flex;position:absolute;top:100%;left:0;right:0;padding:0 32px 20px;background:var(--paper)}.properties-grid,.services-grid{grid-template-columns:1fr}.benefits-grid,.testimonials-grid{grid-template-columns:1fr}.stats-inner{grid-template-columns:repeat(2,1fr)}.search-fields,.form-row{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr}.footer-bottom{flex-direction:column;gap:12px;text-align:center}.filters-inner{flex-direction:column}.filter-count{margin-left:0;text-align:center}.detail-gallery{height:240px}.detail-specs{grid-template-columns:1fr 1fr}.modal .field-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav" id="nav"><div class="nav-inner">
+<a class="logo" onclick="navigate('inicio')"><img src="komfort-logo.png" alt="Komfort"></a>
+<div class="nav-links" id="navLinks"><a onclick="navigate('inicio')" data-page="inicio">Inicio</a><a onclick="navigate('propiedades')" data-page="propiedades">Propiedades</a><a onclick="navigate('servicios')" data-page="servicios">Servicios</a><a onclick="navigate('nosotros')" data-page="nosotros">Nosotros</a><a onclick="navigate('contacto')" data-page="contacto">Contacto</a></div>
+<div class="nav-auth" id="authBtns"><button class="btn-login" onclick="openModal('login')">Iniciar sesión</button><button class="btn-register" onclick="openModal('register')">Registrarse</button></div>
+<div class="user-menu" id="userMenu"><span class="user-name" id="userName"></span><div style="position:relative"><div class="user-avatar" id="userAvatar" onclick="toggleDropdown(event)"></div><div class="user-dropdown" id="userDropdown"><a id="adminLink" style="display:none" onclick="toggleEditorMode()">⚙ Modo Editor</a><a id="adminDivider" style="display:none"><hr style="border:none;border-top:1px solid var(--light-gray);margin:0"></a><a class="danger" onclick="logout()">Cerrar sesión</a></div></div></div>
+<button class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')"><span></span><span></span><span></span></button>
+</div></nav>
+
+<div class="editor-bar" id="editorBar"><span>Modo Editor activo</span><div class="mode-toggle"><button class="mode-btn active" id="modePublic" onclick="setMode('public')">Público</button><button class="mode-btn" id="modeEditor" onclick="setMode('editor')">Editor</button></div><button class="add-prop-btn" onclick="openPropertyForm()">+ Agregar Inmueble</button></div>
+
+<div id="page-inicio" class="page active">
+<section class="hero"><div class="hero-bg"></div><div class="hero-particles"><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div></div><div class="hero-content"><div class="hero-badge">Medellín &bull; Antioquia</div><h1>Tu próximo hogar te espera con <em>Komfort</em></h1><p class="hero-sub">Arrienda, compra o vende tu propiedad con el respaldo de expertos inmobiliarios.</p><div class="search-box"><div class="search-tabs"><button class="search-tab active" onclick="setTab(this)">Arrienda</button><button class="search-tab" onclick="setTab(this)">Compra</button><button class="search-tab" onclick="setTab(this)">Vende</button></div><div class="search-fields"><div class="search-field"><select><option>Tipo de inmueble</option><option>Apartamento</option><option>Casa</option><option>Local</option><option>Oficina</option></select></div><div class="search-field"><select><option>Zona</option><option>El Poblado</option><option>Laureles</option><option>Envigado</option><option>Prado</option><option>Centro</option></select></div><button class="search-btn" onclick="navigate('propiedades')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Buscar</button></div></div></div></section>
+<div class="stats-bar"><div class="stats-inner"><div class="stat reveal"><div class="stat-num">500<span>+</span></div><div class="stat-label">Inmuebles</div></div><div class="stat reveal reveal-delay-1"><div class="stat-num">12<span>+</span></div><div class="stat-label">Años</div></div><div class="stat reveal reveal-delay-2"><div class="stat-num">98<span>%</span></div><div class="stat-label">Satisfacción</div></div><div class="stat reveal reveal-delay-3"><div class="stat-num">15<span>+</span></div><div class="stat-label">Zonas</div></div></div></div>
+<section class="section"><div class="section-header reveal"><div class="section-eyebrow">Portafolio</div><h2 class="section-title">Propiedades <em>Destacadas</em></h2></div><div class="properties-grid" id="featured-grid"></div><div style="text-align:center;margin-top:40px"><button class="btn-primary" onclick="navigate('propiedades')">Ver todas →</button></div></section>
+<section class="benefits-section"><div class="section" style="padding:80px 32px"><div class="section-header reveal"><div class="section-eyebrow">¿Por qué elegirnos?</div><h2 class="section-title">Beneficios <em>Komfort</em></h2></div><div class="benefits-grid" id="benefits-grid"></div></div></section>
+</div>
+
+<div id="page-propiedades" class="page"><div class="page-hero"><h1>Nuestras <em>Propiedades</em></h1><p>Encuentra el inmueble perfecto en Medellín</p><div class="breadcrumb"><a onclick="navigate('inicio')">Inicio</a> / Propiedades</div></div><div class="filters-bar"><div class="filters-inner"><select class="filter-select" id="filterTipo" onchange="filterProps()"><option value="">Tipo</option><option>Apartamento</option><option>Casa</option><option>Casa Campestre</option><option>Local Comercial</option><option>Oficina</option><option>Bodega</option></select><select class="filter-select" id="filterZona" onchange="filterProps()"><option value="">Zona</option><option>El Poblado</option><option>Laureles</option><option>Envigado</option><option>Prado</option><option>Centro</option><option>Belén</option><option>La Ceja</option><option>Sabaneta</option><option>Itagüí</option></select><select class="filter-select" id="filterOp" onchange="filterProps()"><option value="">Operación</option><option>Arriendo</option><option>Venta</option></select><div class="filter-count"><strong id="propCount">0</strong> propiedades</div></div></div><section class="section"><div class="map-toggle"><button class="map-toggle-btn active" id="viewGrid" onclick="setView('grid')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Tarjetas</button><button class="map-toggle-btn" id="viewMap" onclick="setView('map')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Mapa</button></div><div class="props-map-section" id="propsMapSection" style="display:none"><div class="props-map-container" id="propsMap"></div></div><div class="properties-grid" id="all-props-grid"></div></section></div>
+
+<div id="page-servicios" class="page"><div class="page-hero"><h1>Nuestros <em>Servicios</em></h1><p>Soluciones integrales inmobiliarias</p><div class="breadcrumb"><a onclick="navigate('inicio')">Inicio</a> / Servicios</div></div><section class="section"><div class="services-grid"><div class="service-card reveal"><div class="service-card-bg" style="background-image:url('https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&q=80')"></div><div class="service-card-overlay"></div><div class="service-card-content"><h3>Arrendatarios</h3><p>Estudio gratis, 100% digital, acompañamiento completo.</p><button class="btn-small" onclick="navigate('contacto')">Buscar →</button></div></div><div class="service-card reveal reveal-delay-1"><div class="service-card-bg" style="background-image:url('https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=600&q=80')"></div><div class="service-card-overlay"></div><div class="service-card-content"><h3>Propietarios</h3><p>Fotos profesionales, inquilino ideal, pago puntual.</p><button class="btn-small" onclick="navigate('contacto')">Más →</button></div></div><div class="service-card reveal reveal-delay-2"><div class="service-card-bg" style="background-image:url('https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=600&q=80')"></div><div class="service-card-overlay"></div><div class="service-card-content"><h3>Compradores</h3><p>Asesoría 360°, jurídica y mejores tasas de crédito.</p><button class="btn-small" onclick="navigate('contacto')">Empezar →</button></div></div></div></section></div>
+
+<div id="page-nosotros" class="page"><div class="page-hero"><h1>Sobre <em>Nosotros</em></h1><p>Equipo detrás de Propiedades Komfort</p><div class="breadcrumb"><a onclick="navigate('inicio')">Inicio</a> / Nosotros</div></div><section class="section"><div class="about-grid reveal"><div class="about-img"><img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600&q=80" alt="Nosotros"></div><div class="about-text"><h3>Somos Propiedades Komfort</h3><p>Alternativa inmobiliaria en Medellín, comprometidos con brindar la mejor experiencia en arriendo, compra y venta de propiedades.</p><p>Presencia en El Poblado, Laureles, Envigado, Prado, Centro, Belén, Sabaneta, Itagüí y La Ceja.</p><div class="about-values"><div class="about-value"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Transparencia</span></div><div class="about-value"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Respaldo jurídico</span></div><div class="about-value"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Atención personal</span></div><div class="about-value"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>Experiencia</span></div></div></div></div></section></div>
+
+<div id="page-contacto" class="page"><div class="page-hero"><h1><em>Contáctanos</em></h1><p>Tu inmueble ideal te espera</p><div class="breadcrumb"><a onclick="navigate('inicio')">Inicio</a> / Contacto</div></div><section class="section"><div class="contact-info-grid"><div class="contact-card reveal"><div class="contact-card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div><h3>Teléfonos</h3><p><a href="tel:+573137568520">313 756 8520</a><br><a href="tel:+576045041581">(604) 504 1581</a></p></div><div class="contact-card reveal reveal-delay-1"><div class="contact-card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><h3>Email</h3><p><a href="mailto:dircomercial@inmobiliariakomfort.com">dircomercial@inmobiliariakomfort.com</a></p></div><div class="contact-card reveal reveal-delay-2"><div class="contact-card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><h3>Dirección</h3><p>Cra 80 #44-73<br>Medellín, Colombia</p></div></div></section>
+<section class="cta-banner"><div class="cta-inner"><div class="cta-text reveal"><h2>¿Buscas el inmueble <em>perfecto</em>?</h2><p>Déjanos tus datos y te contactamos en menos de 24 horas.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><a href="https://api.whatsapp.com/send?phone=573137568520&text=Hola" class="btn-primary btn-wpp">WhatsApp directo</a><a href="tel:+573137568520" class="btn-secondary" style="border-color:rgba(255,255,255,.3);color:white">Llamar</a></div></div>
+<div class="cta-form-wrap reveal reveal-delay-2"><div class="cta-form-title">Asesoría gratuita</div><div class="cta-form-sub">Respuesta en menos de 24h</div><form onsubmit="event.preventDefault();alert('¡Gracias! Te contactaremos pronto.')"><div class="form-row"><div class="form-group"><label>Nombre</label><input type="text" placeholder="Tu nombre" required></div><div class="form-group"><label>Teléfono</label><input type="tel" placeholder="+57 300 000 0000" required></div></div><div class="form-group"><label>Email</label><input type="email" placeholder="correo@ejemplo.com"></div><div class="form-row"><div class="form-group"><label>Necesito</label><select required><option value="">Seleccionar</option><option>Arrendar</option><option>Comprar</option><option>Vender</option><option>Avalúo</option></select></div><div class="form-group"><label>Presupuesto</label><select><option value="">Seleccionar</option><option>Hasta $500M</option><option>$500M-$1.000M</option><option>Más de $1.000M</option></select></div></div><div class="form-group"><label>Mensaje</label><textarea placeholder="¿Qué buscas?"></textarea></div><button type="submit" class="submit-btn">Enviar →</button></form></div></div></section></div>
+
+<div class="modal-overlay" id="loginModal"><div class="modal"><button class="modal-close" onclick="closeModal('login')">✕</button><h2>Iniciar sesión</h2><p class="modal-sub">Ingresa a tu cuenta Komfort</p><div class="error-msg" id="loginError"></div><div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="correo@ejemplo.com"></div><div class="field"><label>Contraseña</label><input type="password" id="loginPass" placeholder="Tu contraseña"></div><button class="modal-btn modal-btn-primary" onclick="doLogin()">Iniciar sesión</button><p class="switch-text">¿No tienes cuenta? <a onclick="closeModal('login');openModal('register')">Regístrate</a></p></div></div>
+
+<div class="modal-overlay" id="registerModal"><div class="modal"><button class="modal-close" onclick="closeModal('register')">✕</button><h2>Crear cuenta</h2><p class="modal-sub">Únete a Propiedades Komfort</p><div class="error-msg" id="regError"></div><div class="success-msg" id="regSuccess"></div><div class="field-row"><div class="field"><label>Nombre</label><input type="text" id="regName" placeholder="Tu nombre"></div><div class="field"><label>Apellido</label><input type="text" id="regLast" placeholder="Tu apellido"></div></div><div class="field"><label>Email</label><input type="email" id="regEmail" placeholder="correo@ejemplo.com"></div><div class="field"><label>Teléfono</label><input type="tel" id="regPhone" placeholder="+57 300 000 0000"></div><div class="field"><label>Contraseña</label><input type="password" id="regPass" placeholder="Mínimo 6 caracteres"></div><button class="modal-btn modal-btn-primary" onclick="doRegister()">Crear cuenta</button><p class="switch-text">¿Ya tienes cuenta? <a onclick="closeModal('register');openModal('login')">Inicia sesión</a></p></div></div>
+
+<div class="modal-overlay" id="propFormModal"><div class="modal" style="max-width:560px"><button class="modal-close" onclick="closeModal('propForm')">✕</button><h2 id="propFormTitle">Agregar Inmueble</h2><p class="modal-sub" id="propFormSub">Completa los datos del inmueble</p><div class="error-msg" id="propFormError"></div><div class="field"><label>Nombre</label><input type="text" id="pName" placeholder="Ej: Apartamento Moderno en Prado"></div><div class="field-row"><div class="field"><label>Tipo</label><select id="pTipo"><option>Apartamento</option><option>Casa</option><option>Casa Campestre</option><option>Local Comercial</option><option>Oficina</option><option>Bodega</option></select></div><div class="field"><label>Operación</label><select id="pOp"><option>Arriendo</option><option>Venta</option></select></div></div><div class="field-row"><div class="field"><label>Zona</label><select id="pZona"><option>El Poblado</option><option>Laureles</option><option>Envigado</option><option>Prado</option><option>Centro</option><option>Belén</option><option>La Ceja</option><option>Sabaneta</option><option>Itagüí</option></select></div><div class="field"><label>Precio (COP)</label><input type="number" id="pPrice" placeholder="Ej: 2500000"></div></div><div class="field-row"><div class="field"><label>Área m²</label><input type="number" id="pArea" placeholder="85"></div><div class="field"><label>Habitaciones</label><input type="number" id="pRooms" placeholder="3"></div></div><div class="field-row"><div class="field"><label>Baños</label><input type="number" id="pBaths" placeholder="2"></div><div class="field"><label>Parqueaderos</label><input type="number" id="pParking" placeholder="1"></div></div><div class="field"><label>Imagen del inmueble</label><input type="file" id="pImgFile" accept="image/*" onchange="previewImg(this)" style="padding:10px;font-size:13px"><div id="pImgPreview" style="margin-top:8px;border-radius:8px;overflow:hidden;display:none;max-height:160px"><img id="pImgPreviewImg" style="width:100%;height:160px;object-fit:cover;display:block"></div><input type="hidden" id="pImg"></div><div class="field"><label>Descripción</label><textarea id="pDesc" placeholder="Describe el inmueble..."></textarea></div><div class="field"><label>Dirección del inmueble</label><input type="text" id="pAddress" placeholder="Ej: Calle 50a #97-215, Medellín"></div><div class="field"><label>Ubicación en el mapa <span style="font-weight:400;color:var(--warm-gray)">(haz clic para marcar el punto exacto)</span></label><div id="pMapPicker" style="height:220px;border-radius:8px;overflow:hidden;border:1px solid var(--light-gray);cursor:crosshair"></div><input type="hidden" id="pLat"><input type="hidden" id="pLng"></div><div class="field"><label><input type="checkbox" id="pFeatured"> Mostrar como destacado en inicio</label></div><input type="hidden" id="pEditId"><button class="modal-btn modal-btn-primary" onclick="saveProp()">Guardar inmueble</button><button class="modal-btn modal-btn-danger" id="deletePropBtn" style="display:none" onclick="deleteProp()">Eliminar inmueble</button></div></div>
+
+<div class="detail-overlay" id="detailOverlay"><div class="detail-card" id="detailCard"></div></div>
+
+<div class="floating-cta"><a href="https://api.whatsapp.com/send?phone=573137568520&text=Hola" class="whatsapp-btn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a></div>
+
+<footer class="footer"><div class="footer-inner"><div class="footer-grid"><div class="footer-brand"><a class="logo" onclick="navigate('inicio')"><img src="komfort-logo.png" alt="Komfort" style="height:50px;border-radius:8px;padding:5px 12px"></a><p>Alternativa inmobiliaria en Medellín.</p></div><div><h4>Menú</h4><ul><li><a onclick="navigate('inicio')">Inicio</a></li><li><a onclick="navigate('propiedades')">Propiedades</a></li><li><a onclick="navigate('servicios')">Servicios</a></li><li><a onclick="navigate('contacto')">Contacto</a></li></ul></div><div><h4>Zonas</h4><ul><li><a onclick="navigate('propiedades')">El Poblado</a></li><li><a onclick="navigate('propiedades')">Laureles</a></li><li><a onclick="navigate('propiedades')">Envigado</a></li><li><a onclick="navigate('propiedades')">Prado</a></li></ul></div><div><h4>Contacto</h4><ul><li><a href="tel:+573137568520">313 756 8520</a></li><li><a href="mailto:dircomercial@inmobiliariakomfort.com">dircomercial@inmobiliariakomfort.com</a></li><li><a>Cra 80 #44-73, Medellín</a></li></ul></div></div><div class="footer-bottom"><span>© 2026 Propiedades Komfort SAS</span><div class="footer-socials"><a href="https://www.instagram.com/propiedades_komfort/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a><a href="https://www.facebook.com/inmobiliariakomfortSAS/"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a></div></div></div></footer>
+<script>
+var defaultProps=[
+{id:1,name:"Apartamento Moderno en Prado",tipo:"Apartamento",zona:"Prado",op:"Arriendo",price:1800000,area:65,rooms:2,baths:1,parking:0,img:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600&q=80",code:"KMF-001",desc:"Hermoso apartamento remodelado en Prado. Excelente iluminación, cocina integral.",featured:true,lat:6.2580,lng:-75.5650,address:"Calle 59 #46-28, Prado"},
+{id:2,name:"Apartamento Vista Panorámica Prado",tipo:"Apartamento",zona:"Prado",op:"Venta",price:380000000,area:85,rooms:2,baths:4,parking:1,img:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80",code:"KMF-002",desc:"85m² con vista al Valle de Aburrá. Acabados de alta calidad, parqueadero.",featured:true,lat:6.2595,lng:-75.5635,address:"Calle 57 #42-15, Prado"},
+{id:3,name:"Finca de Lujo La Ceja",tipo:"Casa Campestre",zona:"La Ceja",op:"Venta",price:2000000000,area:450,rooms:4,baths:5,parking:4,img:"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80",code:"KMF-003",desc:"Finca campestre con piscina privada, kiosco BBQ, acabados de lujo.",featured:true,lat:5.9730,lng:-75.4260,address:"Vereda San Gerardo, La Ceja"},
+{id:4,name:"Local Comercial Centro",tipo:"Local Comercial",zona:"Centro",op:"Arriendo",price:3500000,area:120,rooms:0,baths:2,parking:0,img:"https://images.unsplash.com/photo-1497366216548-37526070297c?w=600&q=80",code:"KMF-004",desc:"120m² sobre vía principal. Excelente visibilidad y alto flujo peatonal.",lat:6.2476,lng:-75.5658,address:"Carrera 46 #52-10, Centro"},
+{id:5,name:"Penthouse Exclusivo El Poblado",tipo:"Apartamento",zona:"El Poblado",op:"Venta",price:1250000000,area:156,rooms:3,baths:3,parking:2,img:"https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=600&q=80",code:"KMF-005",desc:"Terraza panorámica de 40m², cocina gourmet. Gimnasio y piscina.",featured:true,lat:6.2086,lng:-75.5659,address:"Calle 10 #43B-25, El Poblado"},
+{id:6,name:"Casa Familiar Envigado",tipo:"Casa",zona:"Envigado",op:"Venta",price:680000000,area:210,rooms:4,baths:3,parking:2,img:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80",code:"KMF-006",desc:"210m² en zona exclusiva. 4 hab, patio, garaje doble, conjunto cerrado.",featured:true,lat:6.1714,lng:-75.5863,address:"Carrera 43A #38S-50, Envigado"},
+{id:7,name:"Apartaestudio Laureles",tipo:"Apartamento",zona:"Laureles",op:"Arriendo",price:1600000,area:38,rooms:1,baths:1,parking:0,img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600&q=80",code:"KMF-007",desc:"Amoblado, cocina integral. A pasos del Segundo Parque de Laureles.",lat:6.2453,lng:-75.5916,address:"Circular 73A #39-12, Laureles"},
+{id:8,name:"Oficina Premium El Poblado",tipo:"Oficina",zona:"El Poblado",op:"Arriendo",price:4800000,area:95,rooms:0,baths:2,parking:2,img:"https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=600&q=80",code:"KMF-008",desc:"Torre empresarial. 95m², sala de juntas, 2 parqueaderos.",lat:6.2100,lng:-75.5710,address:"Calle 7 #42-70, El Poblado"},
+{id:9,name:"Apartamento Familiar Belén",tipo:"Apartamento",zona:"Belén",op:"Arriendo",price:2200000,area:78,rooms:3,baths:2,parking:1,img:"https://images.unsplash.com/photo-1560448075-bb7df1e6f2b8?w=600&q=80",code:"KMF-009",desc:"3 habitaciones, cocina integral, balcón, parqueadero cubierto.",featured:true,lat:6.2330,lng:-75.6060,address:"Calle 30A #76-40, Belén"},
+{id:10,name:"Casa Moderna Sabaneta",tipo:"Casa",zona:"Sabaneta",op:"Venta",price:520000000,area:140,rooms:3,baths:2,parking:1,img:"https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=600&q=80",code:"KMF-010",desc:"3 niveles, diseño contemporáneo, terraza BBQ, jardín trasero.",lat:6.1516,lng:-75.6163,address:"Calle 75S #43A-80, Sabaneta"},
+{id:11,name:"Bodega Industrial Itagüí",tipo:"Bodega",zona:"Itagüí",op:"Arriendo",price:8500000,area:350,rooms:0,baths:2,parking:3,img:"https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=600&q=80",code:"KMF-011",desc:"350m², altura 6m, portón vehicular, vigilancia 24h.",lat:6.1845,lng:-75.5990,address:"Carrera 52 #76-30, Itagüí"},
+{id:12,name:"Apartamento Nuevo El Poblado",tipo:"Apartamento",zona:"El Poblado",op:"Venta",price:890000000,area:110,rooms:3,baths:2,parking:2,img:"https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=600&q=80",code:"KMF-012",desc:"A estrenar. 110m², balcón amplio, cocina con isla. Piscina, gimnasio.",lat:6.2050,lng:-75.5740,address:"Carrera 35 #8A-95, El Poblado"}
+];
+var ADMIN_EMAIL='jeroduque2007@gmail.com',ADMIN_PASS='123456';
+var svgLoc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+var svgArea='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>';
+var svgBed='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v10c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V7"/><path d="M21 7H3l2-4h14l2 4z"/></svg>';
+var svgBath='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H4"/><path d="M6 12V5a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v7"/></svg>';
+var svgHeart='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+var svgCar='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>';
+var star='<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+
+function getProps(){var s=localStorage.getItem('komfort_props');return s?JSON.parse(s):null}
+function saveProps(p){localStorage.setItem('komfort_props',JSON.stringify(p))}
+function loadProps(){var p=getProps();if(!p){p=defaultProps.slice();saveProps(p)}return p}
+function getUsers(){var s=localStorage.getItem('komfort_users');return s?JSON.parse(s):[]}
+function saveUsers(u){localStorage.setItem('komfort_users',JSON.stringify(u))}
+function getCurrentUser(){var s=localStorage.getItem('komfort_current');return s?JSON.parse(s):null}
+function setCurrentUser(u){if(u)localStorage.setItem('komfort_current',JSON.stringify(u));else localStorage.removeItem('komfort_current')}
+
+var properties=loadProps();
+var isEditorMode=false;
+
+function fmtPrice(n){return '$'+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+
+function cardHTML(p){
+  var suffix=p.op==='Arriendo'?'/mes':'';
+  return '<div class="property-card reveal" onclick="openDetail('+p.id+')"><div class="property-img"><img src="'+p.img+'" alt="'+p.name+'" loading="lazy"><div class="property-tag '+(p.op==="Venta"?"venta":"")+'">'+p.op+'</div><button class="property-fav" onclick="event.stopPropagation()">'+svgHeart+'</button><div class="card-edit-controls"><button class="edit-btn" onclick="event.stopPropagation();editProp('+p.id+')" title="Editar">✎</button><button class="delete-btn" onclick="event.stopPropagation();confirmDelete('+p.id+')" title="Eliminar">✕</button></div></div><div class="property-info"><div class="property-price">'+fmtPrice(p.price)+' <small>'+suffix+'</small></div><div class="property-name">'+p.name+'</div><div class="property-loc">📍 '+(p.address||p.zona+', Medellín')+'</div><div class="property-specs"><div class="spec">'+svgArea+' '+p.area+' m²</div>'+(p.rooms?'<div class="spec">'+svgBed+' '+p.rooms+' Hab</div>':'')+'<div class="spec">'+svgBath+' '+p.baths+'</div></div><div class="property-code">Código: '+p.code+'</div></div></div>';
+}
+function renderFeatured(){document.getElementById('featured-grid').innerHTML=properties.filter(function(p){return p.featured}).slice(0,6).map(cardHTML).join('');doReveal()}
+function renderAllProps(list){var g=document.getElementById('all-props-grid');g.innerHTML=list.length?list.map(cardHTML).join(''):'<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--warm-gray)"><h3 style="font-family:Playfair Display,serif;color:var(--forest)">No se encontraron propiedades</h3></div>';document.getElementById('propCount').textContent=list.length;setTimeout(function(){g.querySelectorAll('.reveal').forEach(function(e){e.classList.add('visible')})},100)}
+function getFilteredList(){var t=document.getElementById('filterTipo').value,z=document.getElementById('filterZona').value,o=document.getElementById('filterOp').value;return properties.filter(function(p){if(t&&p.tipo!==t)return false;if(z&&p.zona!==z)return false;if(o&&p.op!==o)return false;return true})}
+function filterProps(){var list=getFilteredList();renderAllProps(list);if(currentView==='map')initPropsMap(list)}
+function openDetail(id){var p=properties.find(function(x){return x.id===id});if(!p)return;var suffix=p.op==='Arriendo'?'/mes':'';var ts=p.op==='Venta'?'background:var(--forest);color:white':'background:var(--gold);color:var(--ink)';var addrHtml=p.address?'<div style="font-size:14px;color:var(--ink);margin-bottom:16px">📍 '+p.address+'</div>':'';var mapHtml=(p.lat&&p.lng)?'<div class="detail-map"><h3>Ubicación</h3><div class="detail-map-container" id="detailMap"></div></div>':'';document.getElementById('detailCard').innerHTML='<button class="detail-close" onclick="closeDetail()">✕</button><div class="detail-gallery"><img src="'+p.img+'"></div><div class="detail-body"><h2>'+p.name+'</h2><div class="detail-loc">'+p.zona+', Medellín &bull; '+p.code+'</div>'+addrHtml+'<div class="detail-price-row"><div class="price">'+fmtPrice(p.price)+' <small>'+suffix+'</small></div><span class="tag" style="'+ts+'">'+p.op+'</span></div><div class="detail-specs"><div class="detail-spec">'+svgArea+'<div class="val">'+p.area+' m²</div><div class="lbl">Área</div></div><div class="detail-spec">'+svgBed+'<div class="val">'+p.rooms+'</div><div class="lbl">Hab.</div></div><div class="detail-spec">'+svgBath+'<div class="val">'+p.baths+'</div><div class="lbl">Baños</div></div><div class="detail-spec">'+svgCar+'<div class="val">'+p.parking+'</div><div class="lbl">Parq.</div></div></div><div class="detail-desc"><h3>Descripción</h3><p>'+p.desc+'</p></div>'+mapHtml+'<div class="detail-cta"><a href="https://api.whatsapp.com/send?phone=573137568520&text=Hola%2C%20me%20interesa%20'+p.code+'" class="btn-primary btn-wpp">WhatsApp</a><a href="tel:+573137568520" class="btn-secondary">Llamar</a></div></div>';document.getElementById('detailOverlay').classList.add('open');document.body.style.overflow='hidden';if(p.lat&&p.lng){setTimeout(function(){initDetailMap(p)},200)}}
+function closeDetail(){document.getElementById('detailOverlay').classList.remove('open');document.body.style.overflow='';if(detailMapInstance){detailMapInstance.remove();detailMapInstance=null}}
+
+var detailMapInstance=null;
+var propsMapInstance=null;
+var propsMarkers=[];
+
+function initDetailMap(p){
+  if(detailMapInstance){detailMapInstance.remove();detailMapInstance=null}
+  var el=document.getElementById('detailMap');if(!el)return;
+  detailMapInstance=L.map('detailMap').setView([p.lat,p.lng],16);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(detailMapInstance);
+  var icon=L.divIcon({className:'',html:'<div style="background:var(--forest);color:var(--gold);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.3);border:3px solid white">K</div>',iconSize:[36,36],iconAnchor:[18,36]});
+  L.marker([p.lat,p.lng],{icon:icon}).addTo(detailMapInstance).bindPopup('<strong>'+p.name+'</strong><div class="popup-loc">'+(p.address||p.zona+', Medellín')+'</div>');
+  setTimeout(function(){detailMapInstance.invalidateSize()},300);
+}
+
+function initPropsMap(list){
+  if(propsMapInstance){propsMapInstance.remove();propsMapInstance=null}
+  propsMapInstance=L.map('propsMap').setView([6.2176,-75.5674],12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(propsMapInstance);
+  propsMarkers=[];
+  var bounds=[];
+  var icon=L.divIcon({className:'',html:'<div style="background:var(--forest);color:var(--gold);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.3);border:2px solid white;cursor:pointer">K</div>',iconSize:[32,32],iconAnchor:[16,32]});
+  list.forEach(function(p){
+    if(!p.lat||!p.lng)return;
+    var suffix=p.op==='Arriendo'?'/mes':'';
+    var marker=L.marker([p.lat,p.lng],{icon:icon}).addTo(propsMapInstance);
+    marker.bindPopup('<strong>'+p.name+'</strong><div class="popup-price">'+fmtPrice(p.price)+' '+suffix+'</div><div class="popup-loc">'+(p.address||p.zona)+' &bull; '+p.area+' m² &bull; '+p.op+'</div><div class="popup-btn" onclick="closePropsMap();openDetail('+p.id+')">Ver detalle</div>');
+    propsMarkers.push(marker);
+    bounds.push([p.lat,p.lng]);
+  });
+  if(bounds.length>1)propsMapInstance.fitBounds(bounds,{padding:[40,40]});
+  else if(bounds.length===1)propsMapInstance.setView(bounds[0],15);
+  setTimeout(function(){propsMapInstance.invalidateSize()},300);
+}
+
+function closePropsMap(){setView('grid')}
+
+var currentView='grid';
+function setView(v){
+  currentView=v;
+  document.getElementById('viewGrid').classList.toggle('active',v==='grid');
+  document.getElementById('viewMap').classList.toggle('active',v==='map');
+  document.getElementById('all-props-grid').style.display=v==='grid'?'grid':'none';
+  document.getElementById('propsMapSection').style.display=v==='map'?'block':'none';
+  if(v==='map'){var list=getFilteredList();initPropsMap(list)}
+}
+
+function openModal(n){document.getElementById(n+'Modal').classList.add('open');document.body.style.overflow='hidden'}
+function closeModal(n){document.getElementById(n+'Modal').classList.remove('open');document.body.style.overflow='';document.querySelectorAll('.error-msg,.success-msg').forEach(function(e){e.style.display='none'})}
+function showErr(id,msg){var e=document.getElementById(id);e.textContent=msg;e.style.display='block'}
+
+function doRegister(){
+  var name=document.getElementById('regName').value.trim(),last=document.getElementById('regLast').value.trim(),email=document.getElementById('regEmail').value.trim(),phone=document.getElementById('regPhone').value.trim(),pass=document.getElementById('regPass').value;
+  if(!name||!email||!pass)return showErr('regError','Completa todos los campos obligatorios');
+  if(pass.length<6)return showErr('regError','La contraseña debe tener mínimo 6 caracteres');
+  var users=getUsers();if(users.find(function(u){return u.email===email}))return showErr('regError','Este email ya está registrado');
+  users.push({name:name+' '+last,email:email,phone:phone,pass:pass,role:'user'});saveUsers(users);
+  document.getElementById('regSuccess').textContent='¡Cuenta creada exitosamente!';document.getElementById('regSuccess').style.display='block';
+  setTimeout(function(){closeModal('register');openModal('login')},1500);
+}
+function doLogin(){
+  var email=document.getElementById('loginEmail').value.trim(),pass=document.getElementById('loginPass').value;
+  if(!email||!pass)return showErr('loginError','Completa todos los campos');
+  if(email===ADMIN_EMAIL&&pass===ADMIN_PASS){setCurrentUser({name:'Jero Duque',email:ADMIN_EMAIL,role:'admin'});closeModal('login');updateAuthUI();return}
+  var users=getUsers();var user=users.find(function(u){return u.email===email&&u.pass===pass});
+  if(!user)return showErr('loginError','Email o contraseña incorrectos');
+  setCurrentUser({name:user.name,email:user.email,role:user.role});closeModal('login');updateAuthUI();
+}
+function logout(){setCurrentUser(null);isEditorMode=false;document.body.classList.remove('editor-active');document.getElementById('editorBar').classList.remove('visible');updateAuthUI();navigate('inicio')}
+function updateAuthUI(){
+  var user=getCurrentUser();var authBtns=document.getElementById('authBtns');var userMenu=document.getElementById('userMenu');
+  if(user){
+    if(user.email===ADMIN_EMAIL)user.role='admin';
+    authBtns.style.display='none';userMenu.classList.add('visible');
+    document.getElementById('userName').textContent=user.name;
+    document.getElementById('userAvatar').textContent=user.name.charAt(0);
+    if(user.role==='admin'){document.getElementById('adminLink').style.display='block';document.getElementById('adminDivider').style.display='block'}
+    else{document.getElementById('adminLink').style.display='none';document.getElementById('adminDivider').style.display='none'}
+  }else{authBtns.style.display='flex';userMenu.classList.remove('visible');document.getElementById('adminLink').style.display='none';document.getElementById('adminDivider').style.display='none'}
+}
+function toggleDropdown(e){if(e)e.stopPropagation();document.getElementById('userDropdown').classList.toggle('open')}
+document.addEventListener('click',function(e){if(!e.target.closest('.user-menu'))document.getElementById('userDropdown').classList.remove('open')});
+
+function toggleEditorMode(){
+  isEditorMode=!isEditorMode;var bar=document.getElementById('editorBar');
+  if(isEditorMode){bar.classList.add('visible');document.body.classList.add('editor-active');setMode('editor')}
+  else{bar.classList.remove('visible');document.body.classList.remove('editor-active');document.body.classList.remove('editor-mode')}
+  document.getElementById('userDropdown').classList.remove('open');renderFeatured();if(document.getElementById('page-propiedades').classList.contains('active'))filterProps();
+}
+function setMode(m){
+  document.getElementById('modePublic').classList.toggle('active',m==='public');
+  document.getElementById('modeEditor').classList.toggle('active',m==='editor');
+  document.body.classList.toggle('editor-mode',m==='editor');
+  renderFeatured();if(document.getElementById('page-propiedades').classList.contains('active'))filterProps();
+}
+
+var pickerMap=null;var pickerMarker=null;
+function initPickerMap(lat,lng){
+  setTimeout(function(){
+    if(pickerMap){pickerMap.remove();pickerMap=null}
+    var el=document.getElementById('pMapPicker');if(!el)return;
+    var startLat=lat||6.2442;var startLng=lng||-75.5812;var zoom=(lat&&lng)?16:13;
+    pickerMap=L.map('pMapPicker').setView([startLat,startLng],zoom);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM'}).addTo(pickerMap);
+    var icon=L.divIcon({className:'',html:'<div style="background:var(--forest);color:var(--gold);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.3);border:2px solid white">K</div>',iconSize:[32,32],iconAnchor:[16,32]});
+    if(lat&&lng){pickerMarker=L.marker([lat,lng],{icon:icon}).addTo(pickerMap);document.getElementById('pLat').value=lat;document.getElementById('pLng').value=lng}
+    pickerMap.on('click',function(e){
+      if(pickerMarker)pickerMap.removeLayer(pickerMarker);
+      pickerMarker=L.marker([e.latlng.lat,e.latlng.lng],{icon:icon}).addTo(pickerMap);
+      document.getElementById('pLat').value=e.latlng.lat;
+      document.getElementById('pLng').value=e.latlng.lng;
+    });
+    setTimeout(function(){pickerMap.invalidateSize()},300);
+  },300);
+}
+function previewImg(input){
+  var preview=document.getElementById('pImgPreview');var img=document.getElementById('pImgPreviewImg');
+  if(input.files&&input.files[0]){var reader=new FileReader();reader.onload=function(e){document.getElementById('pImg').value=e.target.result;img.src=e.target.result;preview.style.display='block'};reader.readAsDataURL(input.files[0])}
+}
+function openPropertyForm(id){
+  document.getElementById('pEditId').value='';document.getElementById('deletePropBtn').style.display='none';
+  document.getElementById('propFormTitle').textContent='Agregar Inmueble';
+  document.getElementById('propFormSub').textContent='Completa los datos';
+  ['pName','pPrice','pArea','pRooms','pBaths','pParking','pDesc','pAddress'].forEach(function(f){document.getElementById(f).value=''});
+  document.getElementById('pImg').value='';document.getElementById('pImgFile').value='';
+  document.getElementById('pImgPreview').style.display='none';
+  document.getElementById('pFeatured').checked=false;
+  document.getElementById('pLat').value='';document.getElementById('pLng').value='';
+  var editLat=0,editLng=0;
+  if(id){var p=properties.find(function(x){return x.id===id});if(p){document.getElementById('propFormTitle').textContent='Editar Inmueble';document.getElementById('propFormSub').textContent='Código: '+p.code;document.getElementById('pEditId').value=p.id;document.getElementById('pName').value=p.name;document.getElementById('pTipo').value=p.tipo;document.getElementById('pOp').value=p.op;document.getElementById('pZona').value=p.zona;document.getElementById('pPrice').value=p.price;document.getElementById('pArea').value=p.area;document.getElementById('pRooms').value=p.rooms;document.getElementById('pBaths').value=p.baths;document.getElementById('pParking').value=p.parking;document.getElementById('pImg').value=p.img;document.getElementById('pDesc').value=p.desc;document.getElementById('pAddress').value=p.address||'';document.getElementById('pFeatured').checked=p.featured||false;document.getElementById('deletePropBtn').style.display='block';
+    if(p.lat&&p.lng){editLat=p.lat;editLng=p.lng}
+    document.getElementById('pImgPreviewImg').src=p.img;document.getElementById('pImgPreview').style.display='block'}}
+  openModal('propForm');
+  initPickerMap(editLat,editLng);
+}
+function editProp(id){openPropertyForm(id)}
+function saveProp(){
+  var name=document.getElementById('pName').value.trim(),price=parseInt(document.getElementById('pPrice').value),area=parseInt(document.getElementById('pArea').value);
+  if(!name||!price||!area)return showErr('propFormError','Completa nombre, precio y área');
+  var editId=document.getElementById('pEditId').value;
+  var data={name:name,tipo:document.getElementById('pTipo').value,op:document.getElementById('pOp').value,zona:document.getElementById('pZona').value,price:price,area:area,rooms:parseInt(document.getElementById('pRooms').value)||0,baths:parseInt(document.getElementById('pBaths').value)||0,parking:parseInt(document.getElementById('pParking').value)||0,img:document.getElementById('pImg').value||'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80',desc:document.getElementById('pDesc').value||'Sin descripción.',featured:document.getElementById('pFeatured').checked,address:document.getElementById('pAddress').value.trim(),lat:parseFloat(document.getElementById('pLat').value)||0,lng:parseFloat(document.getElementById('pLng').value)||0};
+  if(editId){var idx=properties.findIndex(function(p){return p.id==editId});if(idx>-1){data.id=properties[idx].id;data.code=properties[idx].code;properties[idx]=data}}
+  else{var maxId=properties.reduce(function(m,p){return Math.max(m,p.id)},0);data.id=maxId+1;data.code='KMF-'+String(data.id).padStart(3,'0');properties.push(data)}
+  saveProps(properties);closeModal('propForm');if(pickerMap){pickerMap.remove();pickerMap=null}renderFeatured();if(document.getElementById('page-propiedades').classList.contains('active'))filterProps();
+}
+function confirmDelete(id){if(confirm('¿Estás seguro de eliminar este inmueble?')){properties=properties.filter(function(p){return p.id!==id});saveProps(properties);renderFeatured();filterProps()}}
+function deleteProp(){var id=parseInt(document.getElementById('pEditId').value);if(id&&confirm('¿Eliminar este inmueble permanentemente?')){properties=properties.filter(function(p){return p.id!==id});saveProps(properties);closeModal('propForm');renderFeatured();if(document.getElementById('page-propiedades').classList.contains('active'))filterProps()}}
+
+function renderBenefits(){
+  var b=[{i:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',t:'Contratos seguros',d:'Respaldo jurídico completo.'},{i:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',t:'Respuesta rápida',d:'Atención en menos de 24h.'},{i:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',t:'Sin costos ocultos',d:'Transparencia total.'},{i:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',t:'Mejores zonas',d:'Sectores más valorizados.'}];
+  document.getElementById('benefits-grid').innerHTML=b.map(function(x,i){return '<div class="benefit-card reveal '+(i?'reveal-delay-'+i:'')+'"><div class="benefit-icon">'+x.i+'</div><h3>'+x.t+'</h3><p>'+x.d+'</p></div>'}).join('');
+}
+
+function navigate(page){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  var el=document.getElementById('page-'+page);if(el){el.classList.add('active');el.style.opacity='0';setTimeout(function(){el.style.opacity='1'},50)}
+  document.querySelectorAll('.nav-links a').forEach(function(a){a.classList.remove('active');if(a.dataset.page===page)a.classList.add('active')});
+  window.scrollTo({top:0,behavior:'instant'});document.getElementById('navLinks').classList.remove('open');
+  if(page==='propiedades')filterProps();setTimeout(doReveal,200);
+}
+function setTab(el){document.querySelectorAll('.search-tab').forEach(function(t){t.classList.remove('active')});el.classList.add('active')}
+function doReveal(){document.querySelectorAll('.page.active .reveal').forEach(function(el){var o=new IntersectionObserver(function(ent){ent.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:.1});o.observe(el)})}
+window.addEventListener('scroll',function(){document.getElementById('nav').classList.toggle('scrolled',window.scrollY>50)});
+document.getElementById('detailOverlay').addEventListener('click',function(e){if(e.target===document.getElementById('detailOverlay'))closeDetail()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDetail();document.querySelectorAll('.modal-overlay.open').forEach(function(m){m.classList.remove('open');document.body.style.overflow=''})}});
+document.querySelectorAll('.modal-overlay').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m){m.classList.remove('open');document.body.style.overflow=''}})});
+
+renderFeatured();renderBenefits();updateAuthUI();doReveal();
+</script>
+</body>
+</html>
